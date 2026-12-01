@@ -626,10 +626,13 @@ function periodsFromWorkbook(wb, win) {
   }
   const asc = [...per.values()].sort((a, b) => a.start < b.start ? -1 : 1);
   const cats = Object.keys(settings.warmT || DEFAULT_SETTINGS.warmT);
+  // the Warm CVR tab labels the legal practice-management team "Legal PM", but the target table only has Legal
+  const CAT_ALIAS = { 'legal pm': 'legal' };
   const catOf = (track, raw) => {
     const l = _low(raw);
     if (track === 'Cold & Internal') return l === 'med' ? 'Medical' : l === 'non-med' ? 'Non Medical' : 'Unknown';
-    const hit = cats.find(c => c.toLowerCase() === l); return hit || 'Unknown';
+    const want = CAT_ALIAS[l] || l;
+    const hit = cats.find(c => c.toLowerCase() === want); return hit || 'Unknown';
   };
   // who is on the team, and each one's track and category
   const inputs = scoringInputs(wb);
