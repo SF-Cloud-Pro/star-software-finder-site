@@ -158,6 +158,15 @@ tbody tr.lb:nth-child(even) td{background:#F5F8F7}
 tbody tr.lb td.tot{background:var(--mint)}
 tbody tr.lb:hover td{background:var(--surface2)}
 tbody tr.lb:hover td.tot{background:#CBE5D3}
+tbody tr.amr{cursor:pointer}
+tbody tr.amr:nth-child(even) td{background:#F5F8F7}
+tbody tr.amr td.tot{background:var(--mint)}
+tbody tr.amr:hover td{background:var(--surface2)}
+tbody tr.amr:hover td.tot{background:#CBE5D3}
+.band.am .sdronly,.band.am .focus .chk{display:none}
+details.how.amteam>.scroll th{position:static}
+.amteam tfoot td{font-weight:700;background:var(--mint);border-bottom:0}
+.amteam .amnote{padding:10px 18px 14px;margin:0}
 td.n,th.n{text-align:right}
 .rk{width:48px;font-weight:700;color:var(--muted)}
 .rk.top3{color:var(--ink)}
@@ -269,7 +278,8 @@ td.det{white-space:normal;min-width:240px;color:var(--muted);font-size:13px}
       <div class="bi"><span class="mk" aria-hidden="true">BI</span><span class="tx">Business Intelligence</span></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab" role="tab" data-tab="dash" aria-selected="true">Dashboard</button>
+      <button class="tab" role="tab" data-tab="dash" aria-selected="true">SDR Performance Dashboard</button>
+      <button class="tab" role="tab" data-tab="am" aria-selected="false">AM Performance Dashboard</button>
       <button class="tab" role="tab" data-tab="charts" aria-selected="false">Charts</button>
       <button class="tab" role="tab" data-tab="lost" aria-selected="false">Points lost</button>
     </nav>
@@ -280,13 +290,13 @@ td.det{white-space:normal;min-width:240px;color:var(--muted);font-size:13px}
   <div class="frow">
     <label class="fld"><span>View</span><select id="fView"></select></label>
     <label class="fld"><span>Period</span><select id="fPeriod"></select></label>
-    <div class="fld"><span>SDR</span>
+    <div class="fld sdronly"><span>SDR</span>
       <details class="ms" id="msd"><summary><span id="msTxt">All SDRs</span><span aria-hidden="true">▾</span></summary>
         <div class="mspanel"><input type="search" id="msq" placeholder="Search SDR" aria-label="Search SDR">
           <div class="mslist" id="msl"></div>
           <div style="display:flex;gap:8px"><button class="btn" id="msAll" type="button">Select all</button><button class="btn" id="msClear" type="button">Clear</button></div></div></details></div>
-    <label class="fld"><span>Track</span><select id="fTrack"><option value="all">All tracks</option><option value="Warm">Warm</option><option value="Cold & Internal">Cold &amp; Internal</option></select></label>
-    <label class="fld"><span>Category</span><select id="fCat"><option value="all">All categories</option></select></label>
+    <label class="fld sdronly"><span>Track</span><select id="fTrack"><option value="all">All tracks</option><option value="Warm">Warm</option><option value="Cold & Internal">Cold &amp; Internal</option></select></label>
+    <label class="fld sdronly"><span>Category</span><select id="fCat"><option value="all">All categories</option></select></label>
     <button class="btn" id="fReset" type="button">Reset</button>
     <button class="btn" id="btnExport" type="button" style="margin-left:auto">Export</button>
   </div>
@@ -294,7 +304,7 @@ td.det{white-space:normal;min-width:240px;color:var(--muted);font-size:13px}
 </div></div>
 
 <section id="p-dash"><div class="in main">
-  <div class="pagehead"><h2>Team performance</h2><p id="scopeLine">Loading…</p></div>
+  <div class="pagehead"><h2>SDR Performance Dashboard</h2><p id="scopeLine">Loading…</p></div>
   <div id="empty"></div>
   <div id="body">
     <div id="fboard"></div>
@@ -310,6 +320,22 @@ td.det{white-space:normal;min-width:240px;color:var(--muted);font-size:13px}
     <div class="card" style="margin-top:16px"><h2>Data checks</h2><p class="sub">Things in the workbook that the scores had to assume or skip, for the SDRs in view</p><div class="checks" id="checks"></div></div>
     <details class="card how" id="tgtD"><summary>Targets and rules used <span>Read from the Settings tab of the team workbook.</span></summary><div class="tgt" id="tgtBody"></div></details>
     <p class="note" style="margin-top:14px" id="foot"></p>
+  </div>
+</div></section>
+
+<section id="p-am" hidden><div class="in main">
+  <div class="pagehead"><h2>AM Performance Dashboard</h2><p id="amLine">Loading…</p></div>
+  <div id="amEmpty"></div>
+  <div id="amBody">
+    <div class="strip" id="amKpis"></div>
+    <div id="amTop"></div>
+    <div class="card tcard">
+      <div class="thead"><div><h2 id="amT">AM leaderboard</h2><p class="sub" id="amS" style="margin:0"></p></div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><details class="ckey" id="amKey"></details><span class="hint">Click an AM to see the team behind the score</span></div></div>
+      <div class="scroll" id="amBoard"></div>
+    </div>
+    <div id="amTeams"></div>
+    <div class="card" style="margin-top:16px"><h2>How the AM score works</h2><p class="sub" style="margin:0">Each SDR is scored exactly as on the SDR Performance Dashboard. An AM's score for each of the six parts is the average of that part across the SDRs in their team, and the total (out of 100) is the average of the SDR totals. A part counts as full marks only when every SDR in the team has full marks on it. A listed name with no score in the period is left out, not counted as zero.</p></div>
+    <div class="card" style="margin-top:16px"><h2>Team list checks</h2><p class="sub">Names that could not be matched between the AM team list and the scored SDRs</p><div class="checks" id="amChecks"></div></div>
   </div>
 </div></section>
 
@@ -666,8 +692,45 @@ function periodsFromWorkbook(wb, win) {
   return { periods, found, missing, undated, team: roster.length, ignored: Object.fromEntries(Object.entries(ignored).map(([k, v]) => [k, v.size])) };
 }
 
+/* ---------- AM teams ---------- */
+/* an optional "AM Map" tab in the workbook: one row per SDR, with the columns AM and SDR */
+function amTeamsFromWorkbook(wb) {
+  const nm = wb.SheetNames.find(x => /^am[\s_-]*(map|teams?)$/i.test(x.trim())); if (!nm) return null;
+  const a = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: null });
+  const text = v => String(v == null ? '' : v).trim(), AM = /^am( name)?$/i, SDR = /^sdr( name)?$/i;
+  const hi = a.findIndex(r => r.some(c => AM.test(text(c))) && r.some(c => SDR.test(text(c)))); if (hi < 0) return null;
+  const ia = a[hi].findIndex(c => AM.test(text(c))), is = a[hi].findIndex(c => SDR.test(text(c))), teams = {};
+  a.slice(hi + 1).forEach(r => { const am = text(r[ia]), sdr = text(r[is]); if (am && sdr) (teams[am] = teams[am] || []).push(sdr); });
+  return Object.keys(teams).length ? teams : null;
+}
+/* an AM's score is the average of the scores of the SDRs in their team, part by part;
+   a listed name with no score in the period is left out, not counted as zero */
+function amScores(all, teams, W) {
+  const key = n => String(n).trim().toLowerCase();
+  const by = new Map(all.map(x => [key(x.r.n), x])), taken = new Set();
+  const list = Object.keys(teams || {}).map((name, i) => {
+    const members = [], missing = [];
+    teams[name].forEach(n => { const x = by.get(key(n)); if (x) { members.push(x); taken.add(key(n)); } else missing.push(n); });
+    members.sort((a, b) => a.pos - b.pos);
+    const n = members.length, mean = f => n ? members.reduce((a, x) => a + f(x), 0) / n : 0;
+    const pts = {}, lost = {}, tests = {}, fullSdrs = {};
+    COMPS.forEach(c => {
+      pts[c.k] = mean(x => x.s.pts[c.k]); lost[c.k] = n ? r2(W[c.k] - pts[c.k]) : 0;
+      fullSdrs[c.k] = members.filter(x => x.s.tests[c.k]).length; tests[c.k] = n > 0 && fullSdrs[c.k] === n;
+    });
+    let gapKey = 'cvr'; COMPS.forEach(c => { if (lost[c.k] > lost[gapKey]) gapKey = c.k; });
+    const full = Object.values(tests).filter(Boolean).length;
+    return { name, i, members, missing, n, pts, lost, tests, fullSdrs, full, total: r2(mean(x => x.s.total)), gapKey: full === 6 ? null : gapKey, gapPts: lost[gapKey], stars: members.filter(x => x.s.star).length };
+  });
+  const scored = list.filter(a => a.n);
+  const order = a => a.total + a.pts.cvr / 1e5 + a.pts.q / 1e9 - a.i / 1e12;
+  scored.slice().sort((a, b) => order(b) - order(a)).forEach((a, p) => { a.pos = p + 1; });
+  scored.forEach(a => { a.rank = 1 + scored.filter(b => b.total > a.total).length; });
+  return { list: scored.sort((a, b) => a.pos - b.pos), empty: list.filter(a => !a.n), unassigned: all.filter(x => !taken.has(key(x.r.n))) };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { DEFAULT_SETTINGS, scoreRow, scoreAll, whyOf, notesOf, periodsFromWorkbook, settingsFromWorkbook, hasRawSheets, COMPS };
+  module.exports = { DEFAULT_SETTINGS, scoreRow, scoreAll, whyOf, notesOf, periodsFromWorkbook, settingsFromWorkbook, hasRawSheets, COMPS, amTeamsFromWorkbook, amScores };
 }
 /* ===== STAR dashboard: reads the periods the daily refresh saved and shows them ===== */
 const $ = s => document.querySelector(s);
@@ -703,7 +766,7 @@ function colorKeyHTML(S) {
   return `<summary>Colour key</summary><div class="ckbody"><table class="tmat"><thead><tr><th>Part</th><th class="n">Green</th><th class="n">Yellow</th><th class="n">Red</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 const st = {
-  periods: [], settings: clone(DEFAULT_SETTINGS), sync: null, loaded: false, db: null, tab: 'dash', drawer: null,
+  periods: [], settings: clone(DEFAULT_SETTINGS), sync: null, loaded: false, db: null, tab: 'dash', drawer: null, amOpen: new Set(),
   f: { view: 'month', pid: 'latest', sdrs: new Set(), track: 'all', cat: 'all', focus: 'overall', below: false }
 };
 let charts = {}, firstLoad = true;
@@ -790,15 +853,16 @@ function render() {
   const C = compute(), p = C.p;
   fillFilters(C);
   $('#meta').innerHTML = p ? '<b>' + esc(plabel(p)) + '</b> · refreshed ' + esc(syncText()) : (st.loaded ? 'No data yet' : 'Loading…');
-  $('#p-dash').hidden = st.tab !== 'dash'; $('#p-charts').hidden = st.tab !== 'charts'; $('#p-lost').hidden = st.tab !== 'lost';
+  $('#p-dash').hidden = st.tab !== 'dash'; $('#p-am').hidden = st.tab !== 'am'; $('#p-charts').hidden = st.tab !== 'charts'; $('#p-lost').hidden = st.tab !== 'lost';
+  $('.band').classList.toggle('am', st.tab === 'am');
   $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === st.tab));
   if (!p) {
     $('#body').hidden = true; $('#scopeLine').textContent = st.loaded ? 'Waiting for the first refresh from the team workbook' : 'Loading…';
     $('#empty').innerHTML = `<div class="card empty"><h3>${st.loaded ? 'No scores to show yet' : 'Loading the latest data'}</h3><p>${st.loaded ? 'The dashboard fills from the team workbook every morning.' : 'One moment.'}</p></div>`;
-    $('#lostA').innerHTML = ''; $('#lostB').innerHTML = ''; $('#p-dash').hidden = false; $('#p-charts').hidden = true; $('#p-lost').hidden = true; return;
+    $('#lostA').innerHTML = ''; $('#lostB').innerHTML = ''; $('#p-dash').hidden = false; $('#p-am').hidden = true; $('#p-charts').hidden = true; $('#p-lost').hidden = true; $('.band').classList.remove('am'); return;
   }
   $('#empty').innerHTML = ''; $('#body').hidden = false;
-  if (st.tab === 'dash') renderDash(C); else if (st.tab === 'charts') renderCharts(C); else renderLost(C);
+  if (st.tab === 'dash') renderDash(C); else if (st.tab === 'am') renderAm(C); else if (st.tab === 'charts') renderCharts(C); else renderLost(C);
   if (st.drawer) redrawPanel();
 }
 function renderDash(C) {
@@ -850,6 +914,58 @@ function renderDash(C) {
   renderFocusBoard(C);
   renderChecks(vis); renderTargets(S);
   $('#foot').textContent = 'Scores follow the formulas in the team workbook (Scoring tab): graded partial credit, CVR measured against category and lead-source targets. The dashboard refreshes from that workbook every morning.';
+}
+/* ---------- AM performance: always the whole team, so the SDR, track and category filters do not apply ---------- */
+function amData(C) {
+  const A = amScores(C.all, C.S.amTeams, C.S.weights), k = st.f.focus;
+  const val = a => k === 'overall' ? a.total : a.pts[k];
+  return Object.assign(A, { val, vis: A.list.slice().sort((a, b) => val(b) - val(a) || a.pos - b.pos) });
+}
+const amId = name => 'team-' + String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function renderAm(C) {
+  const { S, p } = C, W = S.weights, f = st.f;
+  if (!S.amTeams || !Object.keys(S.amTeams).length) {
+    $('#amBody').hidden = true; $('#amLine').textContent = plabel(p);
+    $('#amEmpty').innerHTML = '<div class="card empty"><h3>No AM team list yet</h3><p>AM scores appear after the next data refresh that includes the team list.</p></div>'; return;
+  }
+  $('#amEmpty').innerHTML = ''; $('#amBody').hidden = false;
+  const A = amData(C), { vis, val } = A, n = vis.length, covered = C.all.length - A.unassigned.length;
+  const focusName = f.focus === 'overall' ? 'total score' : COMP_BY(f.focus).label, fmax = f.focus === 'overall' ? 100 : W[f.focus];
+  $('#amLine').textContent = plabel(p) + ' · ' + plural(n, 'AM') + ' ranked · ' + covered + ' of ' + C.all.length + ' SDRs in a team';
+  $('#amKpis').innerHTML = [
+    ['AMs ranked', n, plural(covered, 'SDR') + ' in their teams'],
+    ['Top AM', n ? esc(vis[0].name) : '–', n ? f2(val(vis[0])) + ' of ' + fmax + ' points' : ''],
+    ['Period', esc(plabel(p)), p.kind === 'month' ? 'Monthly view' : p.kind === 'week' ? 'Weekly view' : 'Daily view'],
+    ['Data refreshed', esc(syncText()), 'From the team workbook']
+  ].map(k => `<div><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('');
+  $('#amTop').innerHTML = n ? `<div class="sechead"><h2>Top AMs</h2><span class="note">Ranked by ${esc(focusName)}</span></div><div class="podium">${vis.slice(0, 3).map((a, i) => `<button class="pod ${i === 0 ? 'win' : ''}" type="button" data-am="${esc(a.name)}"><span class="pos">${i + 1}</span><span class="who2"><span class="nm">${esc(a.name)}${i === 0 && n > 1 ? '<span class="wbadge">Winner</span>' : ''}</span><span class="sb">Team of ${plural(a.n, 'SDR')}</span></span><span class="sc">${f2(val(a))}<small>of ${fmax}</small></span></button>`).join('')}</div>` : '';
+  $('#amT').textContent = 'AM leaderboard · ' + (f.focus === 'overall' ? 'ranked by total' : 'sorted by ' + focusName);
+  $('#amS').textContent = 'Team averages · rank is by total score';
+  const head = `<table><thead><tr><th class="n">#</th><th>AM</th><th class="n">SDRs</th>` + COMPS.map(c => `<th class="n" title="${esc(TIP[c.k])}">${c.label} <span class="th-note">/${W[c.k]}</span></th>`).join('') + `<th class="n">Total</th><th>Full-marks tests</th><th>Biggest gap</th><th class="n">STAR SDRs</th></tr></thead><tbody>`;
+  const body = vis.map(a => {
+    const cells = COMPS.map(c => `<td class="n${f.focus === c.k ? ' col-on' : ''}" title="${a.fullSdrs[c.k]} of ${a.n} SDRs at full marks"><span class="mini ${bandOf(c.k, a.pts[c.k], W[c.k])}"><b>${f1(a.pts[c.k])}</b></span></td>`).join('');
+    const dots = `<span class="tdots">${COMPS.map(c => `<i class="${a.tests[c.k] ? 'on' : ''}" title="${c.label}: ${a.fullSdrs[c.k]} of ${a.n} SDRs at full marks"></i>`).join('')}</span>`;
+    return `<tr class="amr" tabindex="0" data-am="${esc(a.name)}"><td class="n rk${a.rank <= 3 ? ' top3' : ''}">${a.rank}</td><td><div class="who"><span class="av">${esc(initials(a.name))}</span><div>${esc(a.name)}<small>Team of ${plural(a.n, 'SDR')}</small></div></div></td><td class="n">${a.n}</td>${cells}<td class="n tot">${f2(a.total)}</td><td>${dots}<b>${a.full}/6</b></td><td class="gap">${a.gapKey ? COMP_BY(a.gapKey).label + ' (−' + f1(a.gapPts) + ')' : '–'}</td><td class="n">${a.stars}</td></tr>`;
+  }).join('');
+  $('#amBoard').innerHTML = head + (body || '<tr><td colspan="13" class="empty">None of the listed SDRs has a score in this period.</td></tr>') + '</tbody></table>';
+  $('#amKey').innerHTML = colorKeyHTML(S);
+  $('#amTeams').innerHTML = vis.map(a => {
+    const rows = a.members.map((x, i) => `<tr class="lb" tabindex="0" data-n="${esc(x.r.n)}"><td class="n">${i + 1}</td><td><div class="who"><span class="av${x.r.t === 'Warm' ? '' : ' cold'}">${esc(initials(x.r.n))}</span><div>${esc(x.r.n)}<small>${esc(x.r.t)} · ${esc(x.r.c || 'No category')}</small></div></div></td>` +
+      COMPS.map(c => `<td class="n"><button class="cellbtn" type="button" data-comp="${c.k}" data-n="${esc(x.r.n)}" aria-label="${esc(x.r.n)}, ${c.label} ${f1(x.s.pts[c.k])} of ${W[c.k]}. Open targets"><span class="mini ${bandOf(c.k, x.s.pts[c.k], W[c.k])}"><b>${f1(x.s.pts[c.k])}</b></span></button></td>`).join('') + `<td class="n tot">${f2(x.s.total)}</td></tr>`).join('');
+    const foot = `<tr><td></td><td>AM score (team average)</td>${COMPS.map(c => `<td class="n">${f1(a.pts[c.k])}</td>`).join('')}<td class="n">${f2(a.total)}</td></tr>`;
+    return `<details class="card how amteam" id="${amId(a.name)}" data-team="${esc(a.name)}"${st.amOpen.has(a.name) ? ' open' : ''}><summary>${esc(a.name)}'s team <span>${plural(a.n, 'SDR')} · ${f2(a.total)} of 100</span></summary><div class="scroll"><table><thead><tr><th class="n">#</th><th>SDR</th>${COMPS.map(c => `<th class="n">${c.label} <span class="th-note">/${W[c.k]}</span></th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>${a.missing.length ? `<p class="note amnote">Listed in this team but not on the SDR list, so not counted: ${esc(a.missing.join(', '))}</p>` : ''}</details>`;
+  }).join('');
+  const card = (count, text, names) => `<div><b>${count}</b><span>${text}</span>${names ? `<details><summary>Show names</summary>${esc(names)}</details>` : ''}</div>`;
+  const miss = A.list.concat(A.empty).filter(a => a.missing.length);
+  const cards = [];
+  if (A.unassigned.length) cards.push(card(A.unassigned.length, 'Scored SDRs who are in no AM team', A.unassigned.map(x => x.r.n).join(', ')));
+  if (miss.length) cards.push(card(miss.reduce((t, a) => t + a.missing.length, 0), 'Names in a team list with no score in this period', miss.map(a => a.name + ': ' + a.missing.join(', ')).join(' · ')));
+  $('#amChecks').innerHTML = cards.join('') || card(0, 'Every SDR and every listed name matches');
+}
+function openTeam(name) {
+  st.amOpen.add(name); const el = document.getElementById(amId(name));
+  if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 function renderCharts(C) {
   $('#chartsLine').textContent = plabel(C.p) + ' · ' + C.vis.length + ' of ' + C.all.length + ' SDRs in view. Use the filters above to change the selection.';
@@ -1069,21 +1185,29 @@ async function exportAll() {
   let dl = null; try { dl = await claude.use('downloads'); } catch (_) {}
   if (typeof XLSX === 'undefined') return toast('Downloads are not available in this view.');
   const W = C.S.weights, sp = C.S.presenceShare, ordered = C.vis.slice().sort((a, b) => a.pos - b.pos);
+  const am = st.tab === 'am' && C.S.amTeams ? amData(C) : null;
   const scores = [['Rank', 'SDR', 'Track', 'Category', 'CVR', 'Attendance', 'Quality', 'Cadence', 'Non-Voice', 'Follow-up', 'Total', 'Full-marks tests', 'STAR SDR', 'Biggest gap', 'Data notes']]
     .concat(ordered.map(x => [x.rank, x.r.n, x.r.t, x.r.c, ...COMPS.map(c => Math.round(x.s.pts[c.k] * 100) / 100), x.s.total, x.s.full, x.s.star ? 'Yes' : '-', x.s.star ? '-' : COMP_BY(x.s.gapKey).label + ' (-' + f1(x.s.gapPts) + ')', x.notes.join(' ') || '-']));
   const lost = [['Rank', 'SDR', 'Track', 'Total', 'Points not earned', 'CVR lost', 'Why: CVR', 'Presence lost', 'Why: Attendance', 'Punctuality lost', 'Why: Late %', 'Quality lost', 'Why: Quality', 'Cadence lost', 'Why: Cadence', 'Non-Voice lost', 'Why: Non-Voice', 'Follow-up lost', 'Why: Follow-up']]
     .concat(ordered.map(x => [x.rank, x.r.n, x.r.t, x.s.total, r2(100 - x.s.total), x.s.lost.cvr, x.why.cvr, x.s.lostSplit.presence, x.why.presence, x.s.lostSplit.punct, x.why.punct, x.s.lost.q, x.why.q, x.s.lost.cad, x.why.cad, x.s.lost.nv, x.why.nv, x.s.lost.fu, x.why.fu]));
   const wb = XLSX.utils.book_new();
-  [['Scores', scores], ['Points lost', lost]].forEach(([nm, aoa]) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map((_, i) => ({ wch: i < 3 ? 22 : 16 })); XLSX.utils.book_append_sheet(wb, ws, nm); });
-  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), fname = 'Software_Finder_CF_STAR_SDR_' + C.p.id + '.xlsx';
+  const cols = COMPS.map(c => c.label), pts = p => COMPS.map(c => Math.round(p[c.k] * 100) / 100);
+  const sheets = !am ? [['Scores', scores], ['Points lost', lost]] : [
+    ['AM scores', [['Rank', 'AM', 'SDRs', ...cols, 'Total', 'Full-marks tests', 'Biggest gap', 'STAR SDRs']]
+      .concat(am.list.map(a => [a.rank, a.name, a.n, ...pts(a.pts), a.total, a.full, a.gapKey ? COMP_BY(a.gapKey).label + ' (-' + f1(a.gapPts) + ')' : '-', a.stars]))],
+    ['AM teams', [['AM', 'SDR', ...cols, 'Total']].concat(...am.list.map(a => a.members.map(x => [a.name, x.r.n, ...pts(x.s.pts), x.s.total])))]
+  ];
+  sheets.forEach(([nm, aoa]) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map((_, i) => ({ wch: i < 3 ? 22 : 16 })); XLSX.utils.book_append_sheet(wb, ws, nm); });
+  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), fname = 'Software_Finder_CF_STAR_' + (am ? 'AM_' : 'SDR_') + C.p.id + '.xlsx';
   if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' })); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); return; }
   try { await dl.save({ filename: fname, data: buf }); toast('Saved the export.'); } catch (e) { if (e && e.code !== 'declined') toast('The file could not be saved.'); }
 }
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('button,tr.lb,.scrim'); if (!t) return;
+  const t = e.target.closest('button,tr.lb,tr.amr,.scrim'); if (!t) return;
   if (t.classList.contains('tab')) { st.tab = t.dataset.tab; return render(); }
+  if (t.dataset.am) return openTeam(t.dataset.am);
   if (t.dataset.comp) return openComp(t.dataset.n, t.dataset.comp);
   if (t.dataset.open) return openDrawer(t.dataset.open);
   if (t.dataset.focus) {
@@ -1101,7 +1225,10 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && st.drawer) closeDrawer();
   if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('lb')) openDrawer(e.target.dataset.n);
+  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('amr')) openTeam(e.target.dataset.am);
 });
+/* remember which AM teams are open across redraws ("toggle" does not bubble, so listen in the capture phase) */
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.team) d.open ? st.amOpen.add(d.dataset.team) : st.amOpen.delete(d.dataset.team); }, true);
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'fView') { st.f.view = t.value; st.f.pid = 'latest'; return render(); }
