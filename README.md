@@ -1,8 +1,6 @@
 # STAR Software Finder: SDR dashboard (website copy)
 
-A static copy of the SDR performance dashboard.
+The page and its figures are encrypted and open only with the password; ask the owner for it.
 
-- `index.html` is the page. It has no build step.
-- `data.json` holds the scores. It is refreshed from the team workbook each morning.
-
-This repository is public on purpose. The SDR names and scores in `data.json` can be read by anyone with the link. The dashboard code lives in a separate private repository.
+- `index.html` is the password page with the encrypted dashboard.
+- `data.json` holds the encrypted scores, refreshed from the team workbook.
